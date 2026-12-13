@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}Crea tu jugador{% else %}Editar jugador{% endif %}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% if is_new %}Paso 1 · Tu carta{% else %}Vestuario{% endif %}</p>
+    <h1>{% if is_new %}Crea tu jugador{% else %}Editar jugador{% endif %}</h1>
+    <p class="muted">{% if is_new %}Todos empiezan igual: 50 en cada atributo. Lo que pase después depende de tus hábitos.{% else %}Cambiar la apariencia o la posición no toca tus atributos.{% endif %}</p>
+  </div>
+</section>
+<div class="builder">
+  <aside class="builder-preview">
+    <div class="preview-stage" data-kit-preview style="--kp: {{ form.kit_primary.value }}; --ks: {{ form.kit_secondary.value }}">
+      <div class="preview-kit">
+        <svg class="kit kit-xl" data-style="{{ form.kit_style.value }}" viewBox="0 0 200 200" role="img" aria-label="Vista previa de la camiseta">
+          <defs><clipPath id="kc-prev"><path d="M62 22 L86 12 Q100 24 114 12 L138 22 L178 50 L161 82 L144 72 L144 184 Q100 192 56 184 L56 72 L39 82 L22 50 Z"/></clipPath>
+          <linearGradient id="kg-prev" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs>
+          <path class="k-base" d="M62 22 L86 12 Q100 24 114 12 L138 22 L178 50 L161 82 L144 72 L144 184 Q100 192 56 184 L56 72 L39 82 L22 50 Z"/>
+          <g clip-path="url(#kc-prev)">
+            <g class="k-rayas"><rect x="60" y="0" width="16" height="200"/><rect x="92" y="0" width="16" height="200"/><rect x="124" y="0" width="16" height="200"/></g>
+            <polygon class="k-franja" points="30,40 62,22 190,172 160,200"/>
+            <rect class="k-mitades" x="100" y="0" width="100" height="200"/>
+            <rect class="k-hem" x="0" y="176" width="200" height="24"/>
+            <path d="M62 22 L86 12 Q100 24 114 12 L138 22 L178 50 L161 82 L144 72 L144 184 Q100 192 56 184 L56 72 L39 82 L22 50 Z" fill="url(#kg-prev)"/>
+          </g>
+          <path class="k-collar" d="M86 12 Q100 32 114 12"/>
+          <path class="k-sleeve" d="M25 56 L40 79 M175 56 L160 79"/>
+          <path class="k-outline" d="M62 22 L86 12 Q100 24 114 12 L138 22 L178 50 L161 82 L144 72 L144 184 Q100 192 56 184 L56 72 L39 82 L22 50 Z"/>
+          <text class="k-name" x="100" y="76" data-kit-name>{{ form.name.value|default:""|upper|truncatechars:14 }}</text>
+          <text class="k-num" x="100" y="142" data-kit-number>{{ form.number.value|default:"10" }}</text>
+        </svg>
+      </div>
+      <div class="preview-meta"><span data-prev-pos>{{ form.position.value|default:"MED" }}</span><span data-prev-flag></span><strong>50</strong><small>media inicial</small></div>
+    </div>
+    <p class="muted small center">Diseño original generado por Rutigol. Sin escudos ni marcas de clubes.</p>
+  </aside>
+  <section class="card form-card">
+    <form method="post" class="form" novalidate data-player-form>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="row-2">
+        <div class="field grow"><label class="label" for="{{ form.name.id_for_label }}">Nombre en la camiseta</label>{{ form.name }}{% for e in form.name.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+        <div class="field num-field"><label class="label" for="{{ form.number.id_for_label }}">Dorsal</label>{{ form.number }}{% for e in form.number.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+      </div>
+      <div class="field">
+        <span class="label">Posición <span class="muted">— define qué atributos pesan más en tu media</span></span>
+        <div class="seg seg-4">
+          {% for radio in form.position %}<label class="seg-opt">{{ radio.tag }}<span><b>{{ radio.data.value }}</b><small>{{ radio.choice_label }}</small></span></label>{% endfor %}
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field grow"><label class="label" for="{{ form.country.id_for_label }}">Nacionalidad <span class="muted">(opcional)</span></label>{{ form.country }}</div>
+        <div class="field grow"><span class="label">Pierna hábil</span><div class="seg seg-3">{% for radio in form.foot %}<label class="seg-opt">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div></div>
+      </div>
+      <div class="field"><span class="label">Color principal</span><div class="swatches">{% for radio in form.kit_primary %}<label class="swatch" title="{{ radio.choice_label }}">{{ radio.tag }}<span style="background: {{ radio.data.value }}"></span></label>{% endfor %}</div>{% for e in form.kit_primary.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+      <div class="field"><span class="label">Color secundario</span><div class="swatches">{% for radio in form.kit_secondary %}<label class="swatch" title="{{ radio.choice_label }}">{{ radio.tag }}<span style="background: {{ radio.data.value }}"></span></label>{% endfor %}</div>{% for e in form.kit_secondary.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+      <div class="field"><span class="label">Diseño de camiseta</span><div class="seg seg-5">{% for radio in form.kit_style %}<label class="seg-opt">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div></div>
+      <label class="check">{{ form.public_ranking }}<span>{{ form.public_ranking.label }}<small>El ranking compara % de cumplimiento, no totales: nadie gana por tener más hábitos.</small></span></label>
+      <div class="form-actions">
+        {% if not is_new %}<a class="btn btn-ghost" href="{% url 'player_profile' %}">Cancelar</a>{% endif %}
+        <button class="btn btn-primary" type="submit">{% if is_new %}Saltar a la cancha{% else %}Guardar cambios{% endif %}</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

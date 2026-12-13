@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Ranking{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Tabla de la semana</p>
+    <h1>Ranking por forma</h1>
+    <p class="muted">Ordenado por el % de cumplimiento de los últimos 7 días (mínimo {{ min_days }} jornadas). No cuenta cuántos hábitos tienes ni tu media: solo tu constancia.</p>
+  </div>
+  <form method="post" action="{% url 'ranking_toggle' %}">{% csrf_token %}
+    <button class="btn {% if player.public_ranking %}btn-outline{% else %}btn-primary{% endif %}" type="submit">{% if player.public_ranking %}Salir del ranking{% else %}Participar{% endif %}</button>
+  </form>
+</section>
+<section class="card table-card">
+  {% if rows %}
+  <table class="table">
+    <thead><tr><th>#</th><th>Jugador</th><th class="hide-sm">Pos.</th><th>Forma</th><th class="hide-sm">Jornadas</th><th>Media</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr class="{% if r.player.pk == player.pk %}is-me{% endif %}">
+        <td class="rk">{{ r.pos }}</td>
+        <td><span class="mini-kit" style="--kp: {{ r.player.kit_primary }}; --ks: {{ r.player.kit_secondary }}">{{ r.player.number }}</span> <strong>{{ r.player.name }}</strong> {{ r.player.flag }}</td>
+        <td class="hide-sm">{{ r.player.position }}</td>
+        <td><div class="form-cell"><span class="ab-track"><span class="ab-fill" style="width: {{ r.form }}%"></span></span><b>{{ r.form }} %</b></div></td>
+        <td class="hide-sm">{{ r.played }}</td>
+        <td><strong>{{ r.overall }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><div class="empty-art">🏆</div><h2>Aún no hay nadie en la tabla</h2><p class="muted">Participar es opcional. Para aparecer necesitas al menos {{ min_days }} jornadas en los últimos 7 días.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

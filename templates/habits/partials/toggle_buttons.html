@@ -1,15 +1,16 @@
 <form method="post" action="{% url 'habit_log' h.habit.pk %}" data-ajax class="actions">
   {% csrf_token %}
   <input type="hidden" name="ctx" value="{{ ctx }}">
+  <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
   {% if h.habit.is_good %}
-  <button type="submit" name="value" value="si" class="toggle toggle-yes{% if h.today_state == 'success' %} is-active{% endif %}" aria-pressed="{% if h.today_state == 'success' %}true{% else %}false{% endif %}">
+  <button type="submit" name="value" value="si" class="toggle toggle-yes{% if st == 'success' %} is-active{% endif %}" aria-pressed="{% if st == 'success' %}true{% else %}false{% endif %}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Hecho</button>
-  <button type="submit" name="value" value="no" class="toggle toggle-no{% if h.today_state == 'fail' %} is-active{% endif %}" aria-pressed="{% if h.today_state == 'fail' %}true{% else %}false{% endif %}">
+  <button type="submit" name="value" value="no" class="toggle toggle-no{% if st == 'fail' %} is-active{% endif %}" aria-pressed="{% if st == 'fail' %}true{% else %}false{% endif %}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>No hecho</button>
   {% else %}
-  <button type="submit" name="value" value="no" class="toggle toggle-yes{% if h.today_state == 'success' %} is-active{% endif %}" aria-pressed="{% if h.today_state == 'success' %}true{% else %}false{% endif %}">
+  <button type="submit" name="value" value="no" class="toggle toggle-yes{% if st == 'success' %} is-active{% endif %}" aria-pressed="{% if st == 'success' %}true{% else %}false{% endif %}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>No caí</button>
-  <button type="submit" name="value" value="si" class="toggle toggle-no{% if h.today_state == 'fail' %} is-active{% endif %}" aria-pressed="{% if h.today_state == 'fail' %}true{% else %}false{% endif %}">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M12 19.5v.5"/></svg>Caí</button>
+  <button type="submit" name="value" value="si" class="toggle toggle-no{% if st == 'fail' %} is-active{% endif %}" aria-pressed="{% if st == 'fail' %}true{% else %}false{% endif %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="2"/></svg>Caí</button>
   {% endif %}
 </form>

@@ -1,8 +1,8 @@
 {% extends "registration/auth_base.html" %}
 {% block title %}Crear cuenta{% endblock %}
 {% block auth %}
-<h1>Crea tu cuenta</h1>
-<p class="muted">Tarda menos de un minuto. Tus hábitos son solo tuyos.</p>
+<h1>Ficha por Rutigol</h1>
+<p class="muted">Crea tu cuenta y luego diseña a tu jugador. Tus datos son solo tuyos.</p>
 <form method="post" class="form" novalidate>
   {% csrf_token %}
   {% for field in form %}

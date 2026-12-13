@@ -1,28 +1,24 @@
-<article class="card habit state-{{ h.today_state }}" id="habit-{{ h.habit.pk }}" style="--accent: {{ h.habit.color_hex }}">
+<article class="card habit state-{{ h.day_state }}" id="habit-{{ h.habit.pk }}" style="--accent: {{ h.habit.color_hex }}">
   <header class="habit-head">
     <span class="habit-icon">{{ h.habit.icon }}</span>
     <div class="habit-title">
       <a href="{% url 'habit_detail' h.habit.pk %}" class="habit-name">{{ h.habit.name }}</a>
-      <span class="pill {% if h.habit.is_good %}pill-good{% else %}pill-bad{% endif %}">{% if h.habit.is_good %}Bueno{% else %}Malo{% endif %}</span>
+      {% include "habits/partials/habit_tags.html" %}
     </div>
-    <div class="streak" title="Racha actual">
-      <span class="streak-num">🔥 {{ h.current_streak }}</span>
-      <span class="streak-lbl">racha</span>
-    </div>
+    <div class="streak" title="Racha actual"><span class="streak-num">🔥 {{ h.current_streak }}</span><span class="streak-lbl">racha</span></div>
   </header>
-  {% if h.habit.description %}<p class="habit-desc">{{ h.habit.description|truncatechars:110 }}</p>{% endif %}
   <div class="week" aria-label="Últimos 7 días">
-    {% for d in h.last7 %}
-    <span class="day day-{{ d.state }}{% if d.is_today %} is-today{% endif %}" title="{{ d.date|date:'l j \d\e F' }}: {{ d.label }}">
-      <i>{{ d.date|date:"D"|slice:":2" }}</i><b>{{ d.date|date:"j" }}</b>
-    </span>
-    {% endfor %}
+    {% for d in h.last7 %}<span class="day day-{{ d.state }}{% if d.is_today %} is-today{% endif %}" title="{{ d.date|date:'l j \d\e F' }}: {{ d.label }}"><i>{{ d.date|date:"D"|slice:":2" }}</i><b>{{ d.date|date:"j" }}</b></span>{% endfor %}
   </div>
-  <p class="question">{% if h.habit.is_good %}¿Lo hiciste hoy?{% else %}¿Caíste hoy?{% endif %}</p>
-  {% include "habits/partials/toggle_buttons.html" with ctx="dashboard" %}
+  {% if h.day_editable %}
+  <p class="question">{% if is_yesterday %}Ayer: {% endif %}{% if h.habit.is_good %}¿Lo hiciste{% if not is_yesterday %} hoy{% endif %}?{% else %}¿Caíste{% if not is_yesterday %} hoy{% endif %}?{% endif %}</p>
+  {% include "habits/partials/toggle_buttons.html" with ctx="dashboard" st=h.day_state day=view_day %}
+  {% else %}
+  <p class="locked-note">🔒 Este hábito se fichó hoy: ayer no cuenta.</p>
+  {% endif %}
   <footer class="habit-foot">
     <span>Mejor racha <strong>{{ h.best_streak }}</strong></span>
     <span><strong>{{ h.rate30 }}%</strong> en 30 días</span>
-    <a href="{% url 'habit_detail' h.habit.pk %}" class="link">Ver historial →</a>
+    <a href="{% url 'habit_detail' h.habit.pk %}" class="link">Historial →</a>
   </footer>
 </article>

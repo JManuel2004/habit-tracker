@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Reglamento{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Juego limpio</p>
+    <h1>Reglamento de Rutigol</h1>
+    <p class="muted">Las reglas son iguales para todos y se calculan siempre igual a partir de lo que marcas. Aquí está cada número y por qué existe.</p>
+  </div>
+  {% if not user.is_authenticated %}<a class="btn btn-primary" href="{% url 'signup' %}">Crear mi jugador</a>{% endif %}
+</section>
+
+<nav class="toc card">
+  <a href="#r1">1. Tu jugador</a><a href="#r2">2. Atributos y media</a><a href="#r3">3. Cómo se gana XP</a><a href="#r4">4. Hábitos malos</a>
+  <a href="#r5">5. Ventana de edición</a><a href="#r6">6. Jornadas y forma</a><a href="#r7">7. Antitrampas</a><a href="#r8">8. Ranking</a>
+</nav>
+
+<article class="rules">
+  <section class="card rule" id="r1">
+    <h2><span>1</span>Tu jugador</h2>
+    <p>Cada cuenta tiene un único jugador. Todos arrancan con <strong>{{ g.BASE_VALUE|floatformat:0 }} en los siete atributos</strong>: nadie empieza con ventaja. El techo es <strong>{{ g.MAX_VALUE|floatformat:0 }}</strong> y el piso <strong>{{ g.FLOOR_VALUE|floatformat:0 }}</strong>: un mal mes nunca te deja en cero.</p>
+    <p>Tu carrera empieza el día que creas el jugador. Lo marcado antes de esa fecha queda en tu historial, pero no da puntos.</p>
+  </section>
+
+  <section class="card rule" id="r2">
+    <h2><span>2</span>Atributos y media</h2>
+    <div class="attr-legend">{% for name, hint in attrs %}<div><strong>{{ name }}</strong><span class="muted small">{{ hint }}</span></div>{% endfor %}</div>
+    <p>La <strong>media</strong> es un promedio ponderado según tu posición. Cambiar de posición no toca tus atributos, solo cómo se ponderan.</p>
+    <div class="table-wrap"><table class="table compact">
+      <thead><tr><th>Posición</th>{% for s in attr_short %}<th>{{ s }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for pos, label, ws in weights %}<tr><td><strong>{{ pos }}</strong> <span class="muted small hide-sm">{{ label }}</span></td>{% for w in ws %}<td>{{ w }} %</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+    <p>Niveles de carta: Bronce (&lt; 60), Plata (60–69), Oro (70–79) y Élite (80+).</p>
+  </section>
+
+  <section class="card rule" id="r3">
+    <h2><span>3</span>Cómo se gana XP</h2>
+    <p>Cada hábito bueno se vincula a 1 o 2 atributos (60 % / 40 %) y tiene una dificultad: <strong>fácil = 1</strong>, <strong>media = 1,5</strong>, <strong>difícil = 2</strong> de peso.</p>
+    <div class="formula">XP del día = {{ g.DAILY_BUDGET|floatformat:0 }} × mín(1, peso total ÷ {{ g.FULL_SQUAD_WEIGHT|floatformat:0 }}) × (peso cumplido ÷ peso total) × (1 + bono de racha)</div>
+    <ul>
+      <li><strong>Presupuesto diario fijo:</strong> como máximo {{ g.DAILY_BUDGET|floatformat:0 }} XP al día. Llegas al presupuesto completo con un peso total de {{ g.FULL_SQUAD_WEIGHT|floatformat:0 }} (por ejemplo, dos hábitos difíciles o cuatro fáciles). Tener 12 hábitos no da más XP que tener 3: solo cambia qué porcentaje cumples.</li>
+      <li><strong>Tope por atributo:</strong> ningún atributo gana más de {{ g.ATTR_DAILY_CAP|floatformat:0 }} XP en un día. Concentrarlo todo en un atributo desperdicia XP; repartir conviene.</li>
+      <li><strong>Bono de racha:</strong> +3 % por cada victoria seguida, con un máximo de +15 %.</li>
+      <li>«No hecho» y «sin marcar» valen lo mismo: no restan, pero bajan tu porcentaje del día.</li>
+    </ul>
+    <h3>Rendimientos decrecientes</h3>
+    <p>El XP se convierte en atributo con una curva: <code>valor = 50 + 49 × (1 − e^(−XP/{{ g.CURVE_K|floatformat:0 }}))</code>. Subir es rápido al principio y cada vez más exigente:</p>
+    <div class="curve">{% for v, xp in curve %}<div><span>{{ v }} → {{ v|add:5 }}</span><strong>{{ xp }} XP</strong></div>{% endfor %}</div>
+    <p class="muted small">Con un día perfecto (≈ 10 XP) una media de 60 llega en unas 3–4 semanas, 70 en unos 2 meses y 80 en más de 3 meses. El 99 no se alcanza en la práctica.</p>
+  </section>
+
+  <section class="card rule" id="r4">
+    <h2><span>4</span>Hábitos malos</h2>
+    <ul>
+      <li><strong>No caí:</strong> +{{ g.NO_CAI_XP|floatformat:2 }} XP de Mentalidad × peso, con un máximo de {{ g.NO_CAI_DAILY_CAP|floatformat:0 }} XP al día. Resistir es disciplina.</li>
+      <li><strong>Caí:</strong> −{{ g.CAI_XP|floatformat:1 }} XP × peso en los atributos vinculados. La pérdida total de un día tiene un tope de {{ g.PENALTY_DAILY_CAP|floatformat:0 }} XP, se recupera con uno o dos buenos días y nunca baja del piso de {{ g.FLOOR_VALUE|floatformat:0 }}.</li>
+      <li>Un hábito malo sin marcar no suma ni resta, pero cuenta como no cumplido en el rendimiento del día.</li>
+    </ul>
+  </section>
+
+  <section class="card rule" id="r5">
+    <h2><span>5</span>Ventana de edición (el VAR)</h2>
+    <ul>
+      <li>Puedes marcar y corregir <strong>hoy y ayer</strong>. Desde anteayer hacia atrás las jornadas quedan <strong>cerradas</strong> y no cambian nunca.</li>
+      <li>Un hábito cuenta desde el día en que lo fichas: no se puede rellenar el pasado.</li>
+      <li>Tipo, atributos y dificultad se pueden cambiar solo el día en que creas el hábito. Después se fijan; si quieres otras reglas, crea un hábito nuevo.</li>
+      <li>Al marcar se guarda una copia de las reglas del hábito, así que editarlo después no reescribe el pasado.</li>
+    </ul>
+  </section>
+
+  <section class="card rule" id="r6">
+    <h2><span>6</span>Jornadas y forma</h2>
+    <p>Cada día es una jornada. El <strong>rendimiento</strong> es el peso cumplido (buenos hechos + malos evitados) entre el peso total.</p>
+    <div class="results-legend">
+      <span><b class="fchip fchip-V">V</b> Victoria: ≥ {% widthratio g.WIN_THRESHOLD 1 100 %} %</span>
+      <span><b class="fchip fchip-E">E</b> Empate: {% widthratio g.DRAW_THRESHOLD 1 100 %}–{% widthratio g.WIN_THRESHOLD 1 100 %} %</span>
+      <span><b class="fchip fchip-D">D</b> Derrota: &lt; {% widthratio g.DRAW_THRESHOLD 1 100 %} %</span>
+      <span><b class="fchip fchip-NP">–</b> No presentado: no marcaste nada</span>
+    </div>
+    <p>La <strong>forma</strong> es tu rendimiento medio de los últimos 7 días completos. Si no marcas nada durante varios días, a partir del {{ g.INACTIVITY_GRACE|add:1 }}.º día seguido pierdes {{ g.INACTIVITY_XP|floatformat:1 }} XP por atributo y día: es una pérdida de ritmo leve, nunca un castigo duro. Los días sin hábitos activos son descanso y no afectan.</p>
+  </section>
+
+  <section class="card rule" id="r7">
+    <h2><span>7</span>Antitrampas</h2>
+    <ul>
+      <li><strong>Cálculo determinista:</strong> el estado se recalcula desde tus registros. Marcar y desmarcar mil veces da exactamente el mismo resultado que marcar una sola vez.</li>
+      <li><strong>Archivar o eliminar</strong> un hábito surte efecto desde el día siguiente: no sirve para esquivar el día en curso. Eliminar no borra los puntos ya ganados o perdidos.</li>
+      <li><strong>Plantilla máxima:</strong> {{ max_habits }} hábitos activos a la vez.</li>
+      <li>Los topes diarios (presupuesto, atributo, Mentalidad por evitar, penalización) hacen que ningún truco dé ventajas grandes. La dificultad la declaras tú: el juego confía en tu honestidad, como el fair play.</li>
+    </ul>
+  </section>
+
+  <section class="card rule" id="r8">
+    <h2><span>8</span>Ranking</h2>
+    <p>Participar es opcional y se activa desde tu perfil o el ranking. Se ordena por <strong>forma de los últimos 7 días</strong> (porcentaje), con un mínimo de 3 jornadas jugadas. Así compite igual quien tiene 2 hábitos que quien tiene 12, y quien empezó ayer que quien lleva meses.</p>
+  </section>
+</article>
+{% endblock %}

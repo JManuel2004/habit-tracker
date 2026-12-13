@@ -1,0 +1,19 @@
+{% load l10n %}{% localize off %}<svg class="kit" data-style="{{ p.kit_style }}" viewBox="0 0 200 200" style="--kp: {{ p.kit_primary }}; --ks: {{ p.kit_secondary }}" role="img" aria-label="Camiseta número {{ p.number }}">
+  <defs>
+    <clipPath id="kc-{{ uid }}"><path d="M62 22 L86 12 Q100 24 114 12 L138 22 L178 50 L161 82 L144 72 L144 184 Q100 192 56 184 L56 72 L39 82 L22 50 Z"/></clipPath>
+    <linearGradient id="kg-{{ uid }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+  </defs>
+  <path class="k-base" d="M62 22 L86 12 Q100 24 114 12 L138 22 L178 50 L161 82 L144 72 L144 184 Q100 192 56 184 L56 72 L39 82 L22 50 Z"/>
+  <g clip-path="url(#kc-{{ uid }})">
+    <g class="k-rayas"><rect x="60" y="0" width="16" height="200"/><rect x="92" y="0" width="16" height="200"/><rect x="124" y="0" width="16" height="200"/></g>
+    <polygon class="k-franja" points="30,40 62,22 190,172 160,200"/>
+    <rect class="k-mitades" x="100" y="0" width="100" height="200"/>
+    <rect class="k-hem" x="0" y="176" width="200" height="24"/>
+    <path d="M62 22 L86 12 Q100 24 114 12 L138 22 L178 50 L161 82 L144 72 L144 184 Q100 192 56 184 L56 72 L39 82 L22 50 Z" fill="url(#kg-{{ uid }})"/>
+  </g>
+  <path class="k-collar" d="M86 12 Q100 32 114 12"/>
+  <path class="k-sleeve" d="M25 56 L40 79 M175 56 L160 79"/>
+  <path class="k-outline" d="M62 22 L86 12 Q100 24 114 12 L138 22 L178 50 L161 82 L144 72 L144 184 Q100 192 56 184 L56 72 L39 82 L22 50 Z"/>
+  <text class="k-name" x="100" y="76" data-kit-name>{{ p.name|upper|truncatechars:14 }}</text>
+  <text class="k-num" x="100" y="142" data-kit-number>{{ p.number }}</text>
+</svg>{% endlocalize %}

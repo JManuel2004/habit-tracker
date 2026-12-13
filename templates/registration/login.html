@@ -1,8 +1,8 @@
 {% extends "registration/auth_base.html" %}
 {% block title %}Ingresar{% endblock %}
 {% block auth %}
-<h1>Bienvenido de nuevo</h1>
-<p class="muted">Ingresa para ver tus hábitos de hoy.</p>
+<h1>De vuelta a la cancha</h1>
+<p class="muted">Ingresa para jugar la jornada de hoy.</p>
 <form method="post" class="form" novalidate>
   {% csrf_token %}
   {% if form.non_field_errors %}<div class="alert">Usuario o contraseña incorrectos. Revisa e intenta de nuevo.</div>{% endif %}
@@ -11,5 +11,5 @@
   <input type="hidden" name="next" value="{{ next }}">
   <button class="btn btn-primary btn-block" type="submit">Ingresar</button>
 </form>
-<p class="auth-switch">¿No tienes cuenta? <a href="{% url 'signup' %}">Crea una gratis</a></p>
+<p class="auth-switch">¿No tienes cuenta? <a href="{% url 'signup' %}">Crea tu jugador gratis</a></p>
 {% endblock %}

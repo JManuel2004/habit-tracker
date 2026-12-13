@@ -1,58 +1,68 @@
 {% extends "base.html" %}
-{% block title %}{% if is_new %}Nuevo hábito{% else %}Editar hábito{% endif %}{% endblock %}
+{% block title %}{% if is_new %}Fichar hábito{% else %}Editar hábito{% endif %}{% endblock %}
 {% block content %}
 <a class="back" href="{% if habit %}{% url 'habit_detail' habit.pk %}{% else %}{% url 'dashboard' %}{% endif %}">← Volver</a>
 <div class="form-wrap">
   <section class="card form-card">
-    <h1>{% if is_new %}Nuevo hábito{% else %}Editar hábito{% endif %}</h1>
-    <p class="muted">{% if is_new %}Defínelo en pocos segundos. Podrás cambiarlo cuando quieras.{% else %}Ajusta los detalles; tu historial se conserva.{% endif %}</p>
+    <h1>{% if is_new %}Fichar hábito{% else %}Editar hábito{% endif %}</h1>
+    <p class="muted">{% if is_new %}Elige qué entrena y qué tan exigente es. Cuenta desde hoy.{% elif locked %}Puedes cambiar nombre, ícono y color. Las reglas (tipo, atributos y dificultad) quedaron fijadas el día del fichaje.{% else %}Puedes ajustar todo hoy; desde mañana las reglas quedan fijadas.{% endif %}</p>
     <form method="post" novalidate class="form">
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="alert">{{ form.non_field_errors }}</div>{% endif %}
-
-      <div class="field">
-        <span class="label">¿Qué tipo de hábito es?</span>
+      <fieldset class="field" {% if locked %}disabled{% endif %}>
+        <legend class="label">Tipo {% if locked %}🔒{% endif %}</legend>
         <div class="kind-options">
           {% for radio in form.kind %}
           <label class="kind-option kind-{{ radio.data.value }}">
             {{ radio.tag }}
             <span class="kind-body">
-              <span class="kind-emoji">{% if radio.data.value == "good" %}🌱{% else %}🚫{% endif %}</span>
-              <strong>{% if radio.data.value == "good" %}Bueno{% else %}Malo{% endif %}</strong>
-              <small>{% if radio.data.value == "good" %}Quiero construirlo. Marcaré «Hecho» o «No hecho».{% else %}Quiero dejarlo. Marcaré «Caí» o «No caí».{% endif %}</small>
+              <span class="kind-emoji">{% if radio.data.value == "good" %}🏋️{% else %}🛡️{% endif %}</span>
+              <strong>{% if radio.data.value == "good" %}Entrenamiento (bueno){% else %}Rival (malo){% endif %}</strong>
+              <small>{% if radio.data.value == "good" %}«Hecho» suma XP a sus atributos.{% else %}«No caí» suma Mentalidad; «Caí» resta en sus atributos.{% endif %}</small>
             </span>
           </label>
           {% endfor %}
         </div>
-      </div>
-
+      </fieldset>
       <div class="field">
         <label class="label" for="{{ form.name.id_for_label }}">Nombre</label>
         {{ form.name }}
         {% for e in form.name.errors %}<p class="error">{{ e }}</p>{% endfor %}
       </div>
+      <fieldset class="field" {% if locked %}disabled{% endif %}>
+        <legend class="label">Atributo principal {% if locked %}🔒{% endif %} <span class="muted">— recibe el 60 % (o el 100 % si no eliges secundario)</span></legend>
+        <div class="attr-options">
+          {% for radio in form.attr1 %}<label class="attr-option">{{ radio.tag }}<span><b>{{ radio.choice_label }}</b><small>{% for k, v in hints.items %}{% if k == radio.data.value %}{{ v }}{% endif %}{% endfor %}</small></span></label>{% endfor %}
+        </div>
+      </fieldset>
+      <fieldset class="field" {% if locked %}disabled{% endif %}>
+        <legend class="label">Atributo secundario <span class="muted">(opcional, 40 %)</span></legend>
+        <div class="chip-options">
+          {% for radio in form.attr2 %}<label class="chip-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+        </div>
+      </fieldset>
+      <fieldset class="field" {% if locked %}disabled{% endif %}>
+        <legend class="label">Dificultad {% if locked %}🔒{% endif %}</legend>
+        <div class="seg seg-3">
+          {% for radio in form.difficulty %}<label class="seg-opt">{{ radio.tag }}<span><b>{{ radio.choice_label }}</b><small>{% if radio.data.value == "facil" %}peso 1{% elif radio.data.value == "media" %}peso 1,5{% else %}peso 2{% endif %}</small></span></label>{% endfor %}
+        </div>
+        <p class="hint">Sé honesto: la dificultad define cuánto pesa en tu jornada. Más hábitos no dan más XP (Reglamento §3).</p>
+      </fieldset>
       <div class="field">
         <label class="label" for="{{ form.description.id_for_label }}">Descripción <span class="muted">(opcional)</span></label>
         {{ form.description }}
-        {% for e in form.description.errors %}<p class="error">{{ e }}</p>{% endfor %}
       </div>
-
       <div class="field">
         <span class="label">Ícono</span>
-        <div class="icon-options">
-          {% for radio in form.icon %}<label class="icon-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
-        </div>
+        <div class="icon-options">{% for radio in form.icon %}<label class="icon-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
       </div>
       <div class="field">
         <span class="label">Color</span>
-        <div class="color-options">
-          {% for radio in form.color %}<label class="color-option c-{{ radio.data.value }}" title="{{ radio.choice_label }}">{{ radio.tag }}<span></span></label>{% endfor %}
-        </div>
+        <div class="color-options">{% for radio in form.color %}<label class="color-option c-{{ radio.data.value }}" title="{{ radio.choice_label }}">{{ radio.tag }}<span></span></label>{% endfor %}</div>
       </div>
-
       <div class="form-actions">
         <a class="btn btn-ghost" href="{% if habit %}{% url 'habit_detail' habit.pk %}{% else %}{% url 'dashboard' %}{% endif %}">Cancelar</a>
-        <button class="btn btn-primary" type="submit">{% if is_new %}Crear hábito{% else %}Guardar cambios{% endif %}</button>
+        <button class="btn btn-primary" type="submit">{% if is_new %}Fichar{% else %}Guardar cambios{% endif %}</button>
       </div>
     </form>
   </section>

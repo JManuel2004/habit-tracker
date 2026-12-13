@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block title %}{{ player.name }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Mi jugador · desde {{ player.start_date|date:"j \d\e F \d\e Y" }}</p>
+    <h1>{{ player.name }} <span class="muted">#{{ player.number }}</span></h1>
+    <p class="muted">{{ player.get_position_display }} · Pierna {{ player.get_foot_display|lower }}{% if player.flag %} · {{ player.flag }} {{ player.get_country_display }}{% endif %}</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'player_edit' %}">Editar jugador</a>
+</section>
+
+<div class="profile-grid">
+  <div class="profile-card">{% include "game/partials/player_card.html" with big=True uid="profile" %}</div>
+  <section class="card radar-card">
+    <h2>Perfil de atributos</h2>
+    {% localize off %}
+    <svg class="radar" viewBox="0 0 {{ radar.size }} {{ radar.size }}" role="img" aria-label="Radar de atributos">
+      {% for ring in radar.rings %}<polygon class="r-ring" points="{{ ring }}"/>{% endfor %}
+      {% for a in radar.axes %}<line class="r-axis" x1="{{ radar.c }}" y1="{{ radar.c }}" x2="{{ a.x }}" y2="{{ a.y }}"/>{% endfor %}
+      <polygon class="r-shape" points="{{ radar.shape }}"/>
+      {% for d in radar.dots %}<circle class="r-dot" cx="{{ d.x }}" cy="{{ d.y }}" r="3.5"/>{% endfor %}
+      {% for l in radar.labels %}<text class="r-label" x="{{ l.x }}" y="{{ l.y }}" text-anchor="{{ l.anchor }}">{{ l.short }} <tspan class="r-val">{{ l.value }}</tspan></text>{% endfor %}
+    </svg>
+    {% endlocalize %}
+  </section>
+  <section class="card stats-card">
+    <div class="kpis">
+      <div><span class="stat-label">Media</span><strong>{{ state.overall_exact|floatformat:1 }}</strong></div>
+      <div><span class="stat-label">Forma 7 días</span><strong>{% if form_pct is None %}—{% else %}{{ form_pct }} %{% endif %}</strong></div>
+      <div><span class="stat-label">Racha de victorias</span><strong>{{ win_streak }}</strong></div>
+      <div><span class="stat-label">Jornadas jugadas</span><strong>{{ state.timeline|length }}</strong></div>
+    </div>
+    {% include "game/partials/form_chips.html" %}
+  </section>
+</div>
+
+<section class="card attr-detail">
+  <div class="section-head"><h2>Atributos</h2><p class="muted small">★ = clave para tu posición (peso en la media). La barra fina muestra el progreso hacia el siguiente punto.</p></div>
+  <div class="attr-grid">
+    {% for a in attrs %}
+    <div class="attr-row{% if a.key_attr %} is-key{% endif %}" data-attr="{{ a.key }}">
+      <div class="attr-top"><span class="attr-name">{{ a.label }}{% if a.key_attr %} <i>★</i>{% endif %}</span><span class="attr-weight">peso {{ a.weight }} %</span><strong class="attr-val">{{ a.value|floatformat:1 }}</strong></div>
+      <div class="ab-track lg"><span class="ab-fill" data-attr-bar style="width: {{ a.pct|unlocalize }}%"></span></div>
+      <div class="attr-next"><span style="width: {{ a.progress|unlocalize }}%"></span></div>
+      <p class="muted small">{{ a.hint }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="two-col">
+  <section class="card chart-card">
+    <div class="section-head"><h2>Evolución de la media</h2>{% if chart %}<span class="pill {% if chart.delta >= 0 %}pill-good{% else %}pill-bad{% endif %}">{% if chart.delta >= 0 %}+{% endif %}{{ chart.delta|floatformat:1 }} en el periodo</span>{% endif %}</div>
+    {% if chart %}
+    {% localize off %}
+    <svg class="chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Evolución de la media">
+      <defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--primary)" stop-opacity=".35"/><stop offset="1" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>
+      {% for t in chart.ticks %}<line class="c-grid" x1="{{ chart.pad }}" x2="{{ chart.width }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text class="c-tick" x="4" y="{{ t.y }}">{{ t.label }}</text>{% endfor %}
+      <path d="{{ chart.area }}" fill="url(#chart-fill)"/>
+      <polyline class="c-line" points="{{ chart.line }}"/>
+      <circle class="c-dot" cx="{{ chart.last.x }}" cy="{{ chart.last.y }}" r="5"/>
+    </svg>
+    {% endlocalize %}
+    <div class="chart-foot muted small"><span>{{ chart.first_date|date:"j M" }}</span><span>Hoy: {{ chart.last.value }}</span></div>
+    {% else %}
+    <p class="muted">La gráfica aparece desde tu segunda jornada.</p>
+    {% endif %}
+  </section>
+  <section class="card">
+    <div class="section-head"><h2>Últimas jornadas</h2></div>
+    <ul class="jornadas">
+      {% for j in jornadas %}
+      <li><span class="fchip fchip-{{ j.result }}">{% if j.result == "EJ" %}●{% elif j.result == "NP" %}–{% else %}{{ j.result }}{% endif %}</span><span class="grow">{{ j.date|date:"l j \d\e F"|capfirst }}</span><span class="muted">{{ j.label }}</span><strong>{{ j.performance }} %</strong></li>
+      {% empty %}<li class="muted">Todavía no hay jornadas.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="card">
+  <div class="section-head"><h2>Insignias</h2><p class="muted small">Se ganan con constancia, no con cantidad.</p></div>
+  <div class="badges">
+    {% for b in badges %}<div class="badge{% if b.earned %} earned{% endif %}" title="{{ b.desc }}"><span class="badge-icon">{{ b.icon }}</span><strong>{{ b.name }}</strong><small>{{ b.desc }}</small></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

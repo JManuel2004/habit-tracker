@@ -1,0 +1,17 @@
+<div class="pcard tier-{% if state.overall >= 80 %}elite{% elif state.overall >= 70 %}oro{% elif state.overall >= 60 %}plata{% else %}bronce{% endif %}{% if big %} pcard-lg{% endif %}" style="--kp: {{ player.kit_primary }}; --ks: {{ player.kit_secondary }}">
+  <div class="pcard-shine"></div>
+  <div class="pcard-top">
+    <div class="pcard-ovr">
+      <strong data-ovr>{{ state.overall }}</strong>
+      <span class="pcard-pos">{{ player.position }}</span>
+      {% if player.flag %}<span class="pcard-flag" title="{{ player.get_country_display }}">{{ player.flag }}</span>{% endif %}
+      <span class="pcard-tier">{% if state.overall >= 80 %}Élite{% elif state.overall >= 70 %}Oro{% elif state.overall >= 60 %}Plata{% else %}Bronce{% endif %}</span>
+    </div>
+    <div class="pcard-kit">{% include "game/partials/kit.svg.html" with p=player uid=uid|default:"card" %}</div>
+  </div>
+  <div class="pcard-name">{{ player.name }}</div>
+  <div class="pcard-attrs">
+    {% for a in attrs %}<div class="pa{% if a.key_attr %} is-key{% endif %}" data-attr="{{ a.key }}" title="{{ a.label }}: {{ a.value|floatformat:1 }}"><b>{{ a.int }}</b><span>{{ a.short }}</span></div>{% endfor %}
+  </div>
+  <div class="pcard-foot"><span>#{{ player.number }}</span><span>{{ player.get_foot_display }}</span><span class="pcard-brand">RUTIGOL</span></div>
+</div>

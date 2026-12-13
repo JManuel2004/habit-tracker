@@ -5,7 +5,7 @@
       <p class="today-q">{% if h.habit.is_good %}¿Lo hiciste hoy?{% else %}¿Caíste hoy?{% endif %}</p>
       <p class="muted small">Estado: <strong>{{ h.today_label }}</strong></p>
     </div>
-    {% include "habits/partials/toggle_buttons.html" with ctx="detail" %}
+    {% include "habits/partials/toggle_buttons.html" with ctx="detail" st=h.today_state day=h.grid.29.date %}
   </section>
   <section class="stats-row">
     <div class="card stat"><p class="stat-label">Racha actual</p><p class="stat-value">🔥 {{ h.current_streak }}<span> día{{ h.current_streak|pluralize }}</span></p></div>
@@ -17,7 +17,7 @@
     <div class="history-head">
       <div>
         <h2>Últimos 30 días</h2>
-        <p class="muted small">Toca un día para corregirlo: sin registro → {% if h.habit.is_good %}hecho → no hecho{% else %}no caí → caí{% endif %} → sin registro.</p>
+        <p class="muted small">Puedes corregir hoy y ayer tocando el día. Los días anteriores están cerrados 🔒 (Reglamento §5).</p>
       </div>
       <div class="legend">
         <span><i class="sw sw-success"></i>{% if h.habit.is_good %}Hecho{% else %}No caí{% endif %}</span>
@@ -30,7 +30,7 @@
       <input type="hidden" name="ctx" value="detail">
       <input type="hidden" name="value" value="ciclo">
       {% for d in h.grid %}
-      <button type="submit" name="date" value="{{ d.date|date:'Y-m-d' }}" class="cell cell-{{ d.state }}{% if d.is_today %} is-today{% endif %}" title="{{ d.date|date:'l j \d\e F' }}: {{ d.label }}">
+      <button type="submit" name="date" value="{{ d.date|date:'Y-m-d' }}" class="cell cell-{{ d.state }}{% if d.is_today %} is-today{% endif %}{% if not d.editable %} is-locked{% endif %}" title="{{ d.date|date:'l j \d\e F' }}: {{ d.label }}{% if not d.editable %} · cerrado{% endif %}"{% if not d.editable %} disabled{% endif %}>
         <i>{{ d.date|date:"D"|slice:":2" }}</i><b>{{ d.date|date:"j" }}</b>
       </button>
       {% endfor %}

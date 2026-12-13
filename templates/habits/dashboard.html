@@ -1,49 +1,57 @@
 {% extends "base.html" %}
-{% block title %}Hoy{% endblock %}
+{% block title %}Jornada{% endblock %}
 {% block content %}
 <section class="page-head">
   <div>
-    <p class="eyebrow">{{ today|date:"l, j \d\e F \d\e Y"|capfirst }}</p>
-    <h1>Hola, {{ user.first_name|default:user.username }} 👋</h1>
-    <p class="muted">Así va tu día. Marca cada hábito con un solo toque.</p>
+    <p class="eyebrow">{{ today|date:"l, j \d\e F"|capfirst }} · Temporada {{ today|date:"Y" }}</p>
+    <h1>Hola, {{ user.first_name|default:user.username }}</h1>
+    <p class="muted">Cada hábito cumplido entrena a <strong>{{ player.name }}</strong>. Cada caída le pasa factura.</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'habit_create' %}"><span class="plus">+</span> Nuevo hábito</a>
+  <a class="btn btn-primary" href="{% url 'habit_create' %}"><span class="plus">+</span> Fichar hábito</a>
 </section>
 
-{% include "habits/partials/summary.html" %}
+{% include "game/partials/hero.html" %}
+
+<div class="day-tabs" role="tablist" aria-label="Día a marcar">
+  <a role="tab" href="{% url 'dashboard' %}" class="{% if not is_yesterday %}active{% endif %}" aria-selected="{% if is_yesterday %}false{% else %}true{% endif %}">Hoy</a>
+  <a role="tab" href="{% url 'dashboard' %}?dia=ayer" class="{% if is_yesterday %}active{% endif %}" aria-selected="{% if is_yesterday %}true{% else %}false{% endif %}">Ayer</a>
+  <span class="muted small">{% if is_yesterday %}Ayer se puede corregir hasta esta medianoche. Después la jornada se cierra.{% else %}Tienes hasta mañana para corregir lo de hoy.{% endif %}</span>
+</div>
 
 {% if not good and not bad %}
 <section class="card empty">
-  <div class="empty-art">🌱</div>
-  <h2>Empieza con un hábito pequeño</h2>
-  <p class="muted">Registra algo que quieras construir (como leer o hacer ejercicio) o algo que quieras dejar (como el cigarrillo o el celular antes de dormir).</p>
+  <div class="empty-art">🏟️</div>
+  <h2>Tu plantilla está vacía</h2>
+  <p class="muted">Ficha hábitos buenos para entrenar atributos (Físico, Ritmo, Tiro…) y registra los malos que quieres dejar: no caer suma Mentalidad, caer resta.</p>
   <div class="empty-actions">
     <a class="btn btn-primary" href="{% url 'habit_create' %}?tipo=good">+ Hábito bueno</a>
     <a class="btn btn-outline" href="{% url 'habit_create' %}?tipo=bad">+ Hábito malo</a>
+    <a class="btn btn-ghost" href="{% url 'reglamento' %}">Leer el reglamento</a>
   </div>
 </section>
 {% else %}
 <section class="group">
   <div class="group-head">
-    <h2><span class="dot-good"></span>Buenos hábitos <span class="count">{{ good|length }}</span></h2>
-    <p class="muted small">Lo que quieres construir</p>
+    <h2><span class="dot-good"></span>Entrenamientos <span class="count">{{ good|length }}</span></h2>
+    <p class="muted small">Hábitos buenos: suman XP a sus atributos</p>
   </div>
   <div class="habit-grid">
     {% for h in good %}{% include "habits/partials/habit_card.html" %}{% empty %}
-    <a class="card add-card" href="{% url 'habit_create' %}?tipo=good"><span>+</span>Agrega un hábito bueno</a>
+    <a class="card add-card" href="{% url 'habit_create' %}?tipo=good"><span>+</span>Ficha un hábito bueno</a>
     {% endfor %}
   </div>
 </section>
 <section class="group">
   <div class="group-head">
-    <h2><span class="dot-bad"></span>Malos hábitos <span class="count">{{ bad|length }}</span></h2>
-    <p class="muted small">Lo que quieres dejar atrás</p>
+    <h2><span class="dot-bad"></span>Rivales <span class="count">{{ bad|length }}</span></h2>
+    <p class="muted small">Hábitos malos: no caer suma Mentalidad, caer resta</p>
   </div>
   <div class="habit-grid">
     {% for h in bad %}{% include "habits/partials/habit_card.html" %}{% empty %}
-    <a class="card add-card" href="{% url 'habit_create' %}?tipo=bad"><span>+</span>Agrega un hábito que quieras dejar</a>
+    <a class="card add-card" href="{% url 'habit_create' %}?tipo=bad"><span>+</span>Registra un hábito que quieras dejar</a>
     {% endfor %}
   </div>
 </section>
+<p class="muted small center">Plantilla: {{ active_count }} de {{ max_habits }} hábitos activos.</p>
 {% endif %}
 {% endblock %}

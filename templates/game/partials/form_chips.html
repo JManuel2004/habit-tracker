@@ -1,0 +1,3 @@
+<div class="form-chips" aria-label="Últimos resultados">
+  {% for r in recent %}<span class="fchip fchip-{{ r.result }}" title="{{ r.date|date:'j M' }} · {{ r.label }}{% if r.result != 'NP' %} ({{ r.performance }} %){% endif %}">{% if r.result == "EJ" %}●{% elif r.result == "NP" %}–{% else %}{{ r.result }}{% endif %}</span>{% empty %}<span class="muted small">Aún sin partidos</span>{% endfor %}
+</div>

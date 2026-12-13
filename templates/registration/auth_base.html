@@ -3,24 +3,26 @@
 {% block main_class %}auth-shell{% endblock %}
 {% block content %}
 <aside class="auth-aside">
-  <a class="brand light" href="{% url 'login' %}"><span class="brand-mark">{% include "habits/partials/logo.svg" %}</span><span>Hábitos</span></a>
+  <a class="brand light" href="{% url 'login' %}">{% include "habits/partials/logo.svg" %}</a>
   <div class="auth-pitch">
-    <h2>Construye lo bueno.<br>Deja lo que no te sirve.</h2>
+    <h2>Tus hábitos entrenan<br>a tu futbolista.</h2>
     <ul>
-      <li><span>✓</span>Marca cada hábito en un toque, todos los días</li>
-      <li><span>🔥</span>Rachas que te motivan a no romper la cadena</li>
-      <li><span>📅</span>Historial de 30 días para ver tu progreso real</li>
+      <li><span>👕</span>Crea tu jugador: todos arrancan con 50 en cada atributo</li>
+      <li><span>⚽</span>Cada hábito cumplido sube Físico, Ritmo, Tiro, Pase…</li>
+      <li><span>🛡️</span>Evitar un mal hábito suma Mentalidad; caer pasa factura</li>
+      <li><span>⚖️</span>Reglas justas: topes diarios y rendimientos decrecientes</li>
     </ul>
   </div>
   <div class="auth-demo">
-    <div class="demo-row"><span>📚 Leer 20 minutos</span><em class="ok">Hecho</em></div>
-    <div class="demo-row"><span>🚭 Fumar</span><em class="ok">No caí</em></div>
-    <div class="demo-row"><span>💧 Tomar 2 L de agua</span><em class="pending">Pendiente</em></div>
+    <div class="demo-row"><span>🏋️ Gimnasio · Físico</span><em class="ok">+1,2 FIS</em></div>
+    <div class="demo-row"><span>📚 Leer · Mentalidad</span><em class="ok">+0,8 MEN</em></div>
+    <div class="demo-row"><span>📱 Redes de noche</span><em class="ok">No caí</em></div>
   </div>
 </aside>
 <section class="auth-main">
   <div class="auth-card">
     {% block auth %}{% endblock %}
+    <p class="auth-switch small"><a href="{% url 'reglamento' %}">Leer el reglamento</a></p>
   </div>
 </section>
 {% endblock %}

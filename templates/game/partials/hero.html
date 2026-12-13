@@ -1,0 +1,29 @@
+{% load l10n %}<section id="hero" class="hero">
+  <a href="{% url 'player_profile' %}" class="hero-card" aria-label="Ver mi jugador">{% include "game/partials/player_card.html" with uid="hero" %}</a>
+  <div class="card matchday">
+    <div class="md-head">
+      <div>
+        <p class="eyebrow">Jornada de hoy</p>
+        <h2>{% with r=state.today_result %}{% if not r or r.result == "EJ" %}Partido por jugar{% elif r.result == "V" %}Vas ganando{% elif r.result == "E" %}Vas empatando{% else %}Vas perdiendo{% endif %}{% endwith %}</h2>
+      </div>
+      {% with p=state.today_result.performance|default:0 %}
+      <div class="md-ring" style="--p: {% widthratio p 1 100 %}"><span>{% widthratio p 1 100 %}<small>%</small></span></div>
+      {% endwith %}
+    </div>
+    <ul class="attr-bars">
+      {% for a in attrs %}
+      <li class="ab{% if a.key_attr %} is-key{% endif %}" data-attr="{{ a.key }}">
+        <span class="ab-label">{{ a.label }}{% if a.key_attr %}<i title="Atributo clave de tu posición">★</i>{% endif %}</span>
+        <span class="ab-track"><span class="ab-fill" data-attr-bar style="width: {{ a.pct|unlocalize }}%"></span></span>
+        <span class="ab-val">{{ a.value|floatformat:1 }}</span>
+        <span class="ab-delta{% if a.today > 0.04 %} up{% elif a.today < -0.04 %} down{% endif %}">{% if a.today > 0.04 %}+{{ a.today|floatformat:1 }}{% elif a.today < -0.04 %}{{ a.today|floatformat:1 }}{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="md-foot">
+      <div><span class="stat-label">Forma (7 días)</span><strong class="md-form">{% if form_pct is None %}—{% else %}{{ form_pct }} %{% endif %}</strong></div>
+      {% include "game/partials/form_chips.html" %}
+      <div class="md-streak" title="Cada victoria seguida suma +3 % de XP al día siguiente (máx. +15 %)"><span class="stat-label">Racha</span><strong>{{ win_streak }} V</strong>{% if next_bonus %}<em>bono +{% widthratio next_bonus 1 100 %} %</em>{% endif %}</div>
+    </div>
+  </div>
+</section>
