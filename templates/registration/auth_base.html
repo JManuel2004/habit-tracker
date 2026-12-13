@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block body_class %}auth{% endblock %}
+{% block main_class %}auth-shell{% endblock %}
+{% block content %}
+<aside class="auth-aside">
+  <a class="brand light" href="{% url 'login' %}"><span class="brand-mark">{% include "habits/partials/logo.svg" %}</span><span>Hábitos</span></a>
+  <div class="auth-pitch">
+    <h2>Construye lo bueno.<br>Deja lo que no te sirve.</h2>
+    <ul>
+      <li><span>✓</span>Marca cada hábito en un toque, todos los días</li>
+      <li><span>🔥</span>Rachas que te motivan a no romper la cadena</li>
+      <li><span>📅</span>Historial de 30 días para ver tu progreso real</li>
+    </ul>
+  </div>
+  <div class="auth-demo">
+    <div class="demo-row"><span>📚 Leer 20 minutos</span><em class="ok">Hecho</em></div>
+    <div class="demo-row"><span>🚭 Fumar</span><em class="ok">No caí</em></div>
+    <div class="demo-row"><span>💧 Tomar 2 L de agua</span><em class="pending">Pendiente</em></div>
+  </div>
+</aside>
+<section class="auth-main">
+  <div class="auth-card">
+    {% block auth %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

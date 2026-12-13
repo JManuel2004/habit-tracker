@@ -1,0 +1,39 @@
+<div id="habit-panel" class="panel">
+  <section class="card today-box state-{{ h.today_state }}" style="--accent: {{ h.habit.color_hex }}">
+    <div>
+      <p class="stat-label">Hoy</p>
+      <p class="today-q">{% if h.habit.is_good %}¿Lo hiciste hoy?{% else %}¿Caíste hoy?{% endif %}</p>
+      <p class="muted small">Estado: <strong>{{ h.today_label }}</strong></p>
+    </div>
+    {% include "habits/partials/toggle_buttons.html" with ctx="detail" %}
+  </section>
+  <section class="stats-row">
+    <div class="card stat"><p class="stat-label">Racha actual</p><p class="stat-value">🔥 {{ h.current_streak }}<span> día{{ h.current_streak|pluralize }}</span></p></div>
+    <div class="card stat"><p class="stat-label">Mejor racha</p><p class="stat-value">🏆 {{ h.best_streak }}<span> día{{ h.best_streak|pluralize }}</span></p></div>
+    <div class="card stat"><p class="stat-label">Cumplimiento (30 días)</p><p class="stat-value">{{ h.rate30 }}<span>%</span></p><div class="bar"><span style="width: {{ h.rate30 }}%"></span></div></div>
+    <div class="card stat"><p class="stat-label">Días en verde (total)</p><p class="stat-value">{{ h.success_total }}<span>/{{ h.total_logged }}</span></p></div>
+  </section>
+  <section class="card history">
+    <div class="history-head">
+      <div>
+        <h2>Últimos 30 días</h2>
+        <p class="muted small">Toca un día para corregirlo: sin registro → {% if h.habit.is_good %}hecho → no hecho{% else %}no caí → caí{% endif %} → sin registro.</p>
+      </div>
+      <div class="legend">
+        <span><i class="sw sw-success"></i>{% if h.habit.is_good %}Hecho{% else %}No caí{% endif %}</span>
+        <span><i class="sw sw-fail"></i>{% if h.habit.is_good %}No hecho{% else %}Caí{% endif %}</span>
+        <span><i class="sw sw-empty"></i>Sin registro</span>
+      </div>
+    </div>
+    <form method="post" action="{% url 'habit_log' h.habit.pk %}" data-ajax class="grid30">
+      {% csrf_token %}
+      <input type="hidden" name="ctx" value="detail">
+      <input type="hidden" name="value" value="ciclo">
+      {% for d in h.grid %}
+      <button type="submit" name="date" value="{{ d.date|date:'Y-m-d' }}" class="cell cell-{{ d.state }}{% if d.is_today %} is-today{% endif %}" title="{{ d.date|date:'l j \d\e F' }}: {{ d.label }}">
+        <i>{{ d.date|date:"D"|slice:":2" }}</i><b>{{ d.date|date:"j" }}</b>
+      </button>
+      {% endfor %}
+    </form>
+  </section>
+</div>

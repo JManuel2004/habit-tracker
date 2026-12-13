@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}Nuevo hábito{% else %}Editar hábito{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% if habit %}{% url 'habit_detail' habit.pk %}{% else %}{% url 'dashboard' %}{% endif %}">← Volver</a>
+<div class="form-wrap">
+  <section class="card form-card">
+    <h1>{% if is_new %}Nuevo hábito{% else %}Editar hábito{% endif %}</h1>
+    <p class="muted">{% if is_new %}Defínelo en pocos segundos. Podrás cambiarlo cuando quieras.{% else %}Ajusta los detalles; tu historial se conserva.{% endif %}</p>
+    <form method="post" novalidate class="form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+      <div class="field">
+        <span class="label">¿Qué tipo de hábito es?</span>
+        <div class="kind-options">
+          {% for radio in form.kind %}
+          <label class="kind-option kind-{{ radio.data.value }}">
+            {{ radio.tag }}
+            <span class="kind-body">
+              <span class="kind-emoji">{% if radio.data.value == "good" %}🌱{% else %}🚫{% endif %}</span>
+              <strong>{% if radio.data.value == "good" %}Bueno{% else %}Malo{% endif %}</strong>
+              <small>{% if radio.data.value == "good" %}Quiero construirlo. Marcaré «Hecho» o «No hecho».{% else %}Quiero dejarlo. Marcaré «Caí» o «No caí».{% endif %}</small>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="{{ form.name.id_for_label }}">Nombre</label>
+        {{ form.name }}
+        {% for e in form.name.errors %}<p class="error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <label class="label" for="{{ form.description.id_for_label }}">Descripción <span class="muted">(opcional)</span></label>
+        {{ form.description }}
+        {% for e in form.description.errors %}<p class="error">{{ e }}</p>{% endfor %}
+      </div>
+
+      <div class="field">
+        <span class="label">Ícono</span>
+        <div class="icon-options">
+          {% for radio in form.icon %}<label class="icon-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">Color</span>
+        <div class="color-options">
+          {% for radio in form.color %}<label class="color-option c-{{ radio.data.value }}" title="{{ radio.choice_label }}">{{ radio.tag }}<span></span></label>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn-ghost" href="{% if habit %}{% url 'habit_detail' habit.pk %}{% else %}{% url 'dashboard' %}{% endif %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% if is_new %}Crear hábito{% else %}Guardar cambios{% endif %}</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

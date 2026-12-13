@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Eliminar hábito{% endblock %}
+{% block content %}
+<div class="form-wrap">
+  <section class="card form-card center">
+    <div class="empty-art">🗑️</div>
+    <h1>¿Eliminar «{{ habit.name }}»?</h1>
+    <p class="muted">Se borrará el hábito y todo su historial. Esta acción no se puede deshacer. Si solo quieres pausarlo, mejor archívalo.</p>
+    <div class="form-actions center">
+      <form method="post" action="{% url 'habit_archive' habit.pk %}">{% csrf_token %}
+        {% if not habit.archived %}<button class="btn btn-outline" type="submit">Archivar en su lugar</button>{% endif %}
+      </form>
+      <form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">Sí, eliminar</button></form>
+    </div>
+    <a class="link" href="{% url 'habit_detail' habit.pk %}">Cancelar</a>
+  </section>
+</div>
+{% endblock %}

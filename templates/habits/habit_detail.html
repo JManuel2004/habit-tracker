@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ h.habit.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% if h.habit.archived %}{% url 'archived' %}{% else %}{% url 'dashboard' %}{% endif %}">← Volver</a>
+<section class="page-head detail-head" style="--accent: {{ h.habit.color_hex }}">
+  <div class="detail-title">
+    <span class="habit-icon lg">{{ h.habit.icon }}</span>
+    <div>
+      <p class="eyebrow">
+        <span class="pill {% if h.habit.is_good %}pill-good{% else %}pill-bad{% endif %}">{% if h.habit.is_good %}Hábito bueno{% else %}Hábito malo{% endif %}</span>
+        {% if h.habit.archived %}<span class="pill pill-muted">Archivado</span>{% endif %}
+      </p>
+      <h1>{{ h.habit.name }}</h1>
+      {% if h.habit.description %}<p class="muted">{{ h.habit.description }}</p>{% endif %}
+      <p class="muted small">Creado el {{ h.habit.created_at|date:"j \d\e F \d\e Y" }}</p>
+    </div>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-outline" href="{% url 'habit_edit' h.habit.pk %}">Editar</a>
+    <form method="post" action="{% url 'habit_archive' h.habit.pk %}">{% csrf_token %}
+      <button class="btn btn-outline" type="submit">{% if h.habit.archived %}Restaurar{% else %}Archivar{% endif %}</button>
+    </form>
+    <a class="btn btn-danger-ghost" href="{% url 'habit_delete' h.habit.pk %}">Eliminar</a>
+  </div>
+</section>
+{% include "habits/partials/habit_panel.html" %}
+{% endblock %}

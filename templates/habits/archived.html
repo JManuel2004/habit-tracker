@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Archivados{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Pausados</p>
+    <h1>Hábitos archivados</h1>
+    <p class="muted">No aparecen en tu día, pero su historial se conserva.</p>
+  </div>
+</section>
+{% if items %}
+<div class="list card">
+  {% for h in items %}
+  <div class="list-row" style="--accent: {{ h.habit.color_hex }}">
+    <span class="habit-icon">{{ h.habit.icon }}</span>
+    <div class="grow">
+      <a class="habit-name" href="{% url 'habit_detail' h.habit.pk %}">{{ h.habit.name }}</a>
+      <p class="muted small">{% if h.habit.is_good %}Bueno{% else %}Malo{% endif %} · Mejor racha {{ h.best_streak }} · {{ h.success_total }} días en verde</p>
+    </div>
+    <form method="post" action="{% url 'habit_archive' h.habit.pk %}">{% csrf_token %}<button class="btn btn-outline btn-sm" type="submit">Restaurar</button></form>
+    <a class="btn btn-danger-ghost btn-sm" href="{% url 'habit_delete' h.habit.pk %}">Eliminar</a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<section class="card empty"><div class="empty-art">🗂️</div><h2>Nada archivado</h2><p class="muted">Cuando archives un hábito aparecerá aquí.</p></section>
+{% endif %}
+{% endblock %}

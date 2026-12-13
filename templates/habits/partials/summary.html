@@ -1,0 +1,23 @@
+<section id="summary" class="summary">
+  <div class="card stat stat-progress">
+    <div class="ring" style="--p: {{ s.percent }}"><span>{{ s.percent }}<small>%</small></span></div>
+    <div>
+      <p class="stat-label">Progreso de hoy</p>
+      <p class="stat-main"><strong>{{ s.success }}</strong> de {{ s.total }} en verde</p>
+      <p class="muted small">{% if s.total == 0 %}Crea tu primer hábito para empezar{% elif s.pending %}{{ s.pending }} pendiente{{ s.pending|pluralize }} por marcar{% else %}¡Todo marcado por hoy!{% endif %}</p>
+    </div>
+  </div>
+  <div class="card stat">
+    <p class="stat-label"><span class="pill pill-good">Buenos</span> cumplidos hoy</p>
+    <p class="stat-value">{{ s.good_done }}<span>/{{ s.good_total }}</span></p>
+  </div>
+  <div class="card stat">
+    <p class="stat-label"><span class="pill pill-bad">Malos</span> evitados hoy</p>
+    <p class="stat-value">{{ s.bad_avoided }}<span>/{{ s.bad_total }}</span></p>
+  </div>
+  <div class="card stat">
+    <p class="stat-label">Racha activa más larga</p>
+    <p class="stat-value">🔥 {{ s.top_streak }}<span> día{{ s.top_streak|pluralize }}</span></p>
+    <p class="muted small truncate">{{ s.top_streak_name|default:"Marca hoy para empezar una racha" }}</p>
+  </div>
+</section>
