@@ -44,13 +44,17 @@ def habit_data(habit, today=None):
 
     def cell(day):
         st = state(day)
-        return {"date": day, "state": st, "label": habit.label_for(st), "is_today": day == today}
+        editable = today - timedelta(days=1) <= day <= today and day >= habit.created_date
+        return {"date": day, "state": st, "label": habit.label_for(st), "is_today": day == today, "editable": editable}
 
     grid = [cell(today - timedelta(days=i)) for i in range(GRID_DAYS - 1, -1, -1)]
     logged = [c for c in grid if c["state"] != "empty"]
     ok = sum(1 for c in logged if c["state"] == "success")
+    yesterday = today - timedelta(days=1)
     return {
         "habit": habit,
+        "yesterday_state": state(yesterday),
+        "yesterday_editable": yesterday >= habit.created_date,
         "today_state": state(today),
         "today_label": habit.label_for(state(today)),
         "current_streak": current,
